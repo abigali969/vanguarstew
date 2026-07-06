@@ -17,6 +17,15 @@ def test_parse_owner_repo():
     assert gc.parse_owner_repo("https://github.com/foo/bar.git") == ("foo", "bar")
 
 
+def test_parse_owner_repo_tolerates_non_string_remote():
+    # A non-string remote (None, or a value git config / the API handed through as a
+    # list/dict/number) is unparseable and must yield (None, None), not raise on .strip() (#397).
+    for bad in (None, ["git@github.com:foo/bar"], {"url": "x"}, 42, True):
+        assert gc.parse_owner_repo(bad) == (None, None), f"{bad!r}"
+    # A string with no owner/repo path still returns (None, None), unchanged.
+    assert gc.parse_owner_repo("not-a-url") == (None, None)
+
+
 def test_open_at_T_filtering(monkeypatch):
     T = datetime(2023, 6, 1, tzinfo=timezone.utc)
     issues = [

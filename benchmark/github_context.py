@@ -48,9 +48,16 @@ DEFAULT_MAX_LIST_PAGES = 10   # bound on pages walked for milestones / releases
 _ENRICH_META_KEYS = ("_issues_truncated", "_knowable_until", "_source")
 
 
-def parse_owner_repo(remote_url: str):
-    """Extract (owner, repo) from an ssh or https GitHub remote URL."""
-    s = (remote_url or "").strip()
+def parse_owner_repo(remote_url):
+    """Extract (owner, repo) from an ssh or https GitHub remote URL.
+
+    A non-string remote (e.g. ``None`` or a value the git config/API handed through as a
+    list/number) is simply unparseable, so it yields ``(None, None)`` rather than raising on
+    ``.strip()``.
+    """
+    if not isinstance(remote_url, str):
+        return None, None
+    s = remote_url.strip()
     if s.endswith(".git"):
         s = s[:-4]
     if s.startswith("git@"):
